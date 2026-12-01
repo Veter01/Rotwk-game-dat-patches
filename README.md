@@ -75,6 +75,9 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Restore mouse-edge scrolling in windowed mode](interface/windowed-camera-and-cursor-clipping.md)
 - [Fit the window and keep display controls valid](interface/window-fit-and-display-crash.md)
 - [Restore exclusive fullscreen and lock display mode during a match](interface/fullscreen-and-match-lock.md)
+- [Build the interface color and animated backdrop patches](interface/interface-colors-and-animation.md)
+- [Add an in-game interface color dropdown](interface/interface-colors.md)
+- [Add GIF and MP4 backdrops to the menus](interface/animated-backdrops.md)
 
 ### Editable APT menus
 
