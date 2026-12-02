@@ -1,6 +1,6 @@
 # ROTWK Ennorath menu modifications
 
-These guides cover the Help tab with a Discord button, the Interface color picker, and GIF/MP4 backdrops for the main menu and startup title. They target a specific Ennorath PE32 build of Rise of the Witch-king 2.01.2614.37001.
+These guides cover the Help tab with a Discord button, the Interface color picker, and GIF/MP4 backdrops for the main menu and startup title. The final Options order is **Interface → Other → Help**. They target a specific Ennorath PE32 build of Rise of the Witch-king 2.01.2614.37001.
 
 | Guide | What it covers |
 | --- | --- |
@@ -54,13 +54,12 @@ The optional media flags and sample paths are in the [backdrops guide](animated-
 | APT assets | `apt/quitmenu.big` | `d3c788569c43d43878077ae91f6b5872c4b814292e6f904b5ea307b9d04f6f17` |
 | APT assets | `apt/timeline.big` | `b335ee998ca68ed8ca31e45b25952f1046946dd8d87edcd07c39d9dfe214c3eb` |
 
-### Match the companion executable
+### Create both executable filenames
 
-The companion executable includes the previously shipped Skirmish Tactics patch. To reproduce that engine exactly, run this extra build from `source/`, then use its `game.dat` with the APT and media from `build/animated.zip`.
+Use the engine and APT files from `build/animated.zip`. Run these commands from `source/` to create the two filenames used by Ennorath launchers.
 
 ```sh
-python -m patches.tactics.build build/animated.zip build/full-engine.zip
-unzip -p build/full-engine.zip game.dat > build/game.dat
+unzip -p build/animated.zip game.dat > build/game.dat
 cp build/game.dat build/game.exe
 cmp build/game.dat build/game.exe
 ```
@@ -68,8 +67,7 @@ cmp build/game.dat build/game.exe
 | Archive | SHA-256 of `game.dat` |
 | --- | --- |
 | `build/themed.zip` | `7b191abd60b835092519127856af58533bda8eb503c00da6d1111e0cfdf48d6d` |
-| `build/animated.zip` | `94b3886c5addc868472360b13b3e478858d1469110f16c197b0bfdb4277effc2` |
-| `build/full-engine.zip` and the companion files archive | `c258b5731e56f20c24893238c5bf8d2bcdbf1d196123bea93c473888de8891b0` |
+| `build/animated.zip` and the companion files archive | `e8bad25cc84bb60d8f91764cf05ea25563b698da84b405f634747635cfc5c83e` |
 
 This build's `game.dat` already contains a Windows PE32 executable. `game.exe` is a byte-for-byte copy for launchers that use that filename. If your installation uses both names, install both copies from the same build.
 

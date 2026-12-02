@@ -18,9 +18,9 @@ python -m patches.animation.build build/themed.zip build/animated.zip \
     --main-menu /path/to/main-menu.gif --loading-screen /path/to/loading-screen.mp4
 ```
 
-Extract the archive into a test installation. Place your media beside the executable under `media/` and restart the game. The companion files archive includes two test GIFs and an optional main-menu MP4. To try that MP4, remove `media/main-menu.gif` and copy `optional/media/main-menu.mp4` into `media/`. If neither GIF nor MP4 produces a frame, the draw uses the native backdrop.
+Extract the archive into a test installation. Place your media beside the executable under `media/` and restart the game. The companion files archive includes two test GIFs and a main-menu MP4 under `examples/media/`. Copy the example you want to test into `media/`. To try the MP4, move any existing `media/main-menu.gif` out of that directory first. If neither format produces a frame, the draw uses the native backdrop.
 
-For a custom still image, convert it to a one-frame GIF and give it the same filename the animation would use. For example, from the game directory with an existing `media/` folder:
+For a custom still image, convert it to a one-frame GIF and give it the same filename the animation would use. Run the following command from the game directory with an existing `media/` folder.
 
 ```sh
 ffmpeg -i my-background.jpg -frames:v 1 media/main-menu.gif
@@ -54,6 +54,20 @@ The setter and render wrappers match the original x86 `thiscall` convention. The
 
 Decoder (`source/patches/animation/decode.c`) · Media lookup and renderer (`source/patches/animation/menu.c`)
 
+## Keep padding out of the picture
+
+A 1920 × 1080 H.264 video can decode to a surface with 1088 rows. Use the visible region reported by Media Foundation before handing the frame to the renderer. The patch looks for the minimum display aperture, then the geometric aperture. When the output type lacks a useful rectangle, it checks the native stream's size and aperture for a small padding difference. It rereads this layout when the reader signals a type change. [Media Foundation display aperture](https://learn.microsoft.com/en-us/windows/win32/medfound/mf-mt-minimum-display-aperture-attribute)
+
+Keep the decoded dimensions and signed row pitch when locating the first pixel. Copy only the display rectangle to the frame buffer and use its dimensions for aspect-ratio calculation. Handle both a pitched `IMF2DBuffer` and the contiguous buffer used by bottom-up RGB frames. When the Direct3D texture has padding on the right or bottom, copy the edge pixels into the adjacent texels so bilinear filtering samples valid colors. Decoder (`source/patches/animation/decode.c`) · Texture upload (`source/patches/animation/menu.c`)
+
+For a compatibility copy of a 1920 × 1080 source, you can fill four extra rows at each edge. At a 1920 × 1080 viewport the game's center crop trims those rows.
+
+```sh
+ffmpeg -i original.mp4 -an \
+    -vf "pad=1920:1088:0:4,fillborders=top=4:bottom=4:mode=smear,setsar=1" \
+    -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart media/main-menu.mp4
+```
+
 ## Language packs
 
 The backdrop loader uses the same filenames for every language. The existing APT movies draw the localized buttons and captions over the media. Set menu labels and the Help link through the [Help language keys](options-help.md#translate-help-and-set-the-link) and [Interface language keys](interface-colors.md#translate-the-interface-and-palette). Keep translated wording in those UI strings when you want to reuse one backdrop across languages.
@@ -61,5 +75,6 @@ The backdrop loader uses the same filenames for every language. The existing APT
 ## Verify on Windows
 
 - Test each format on both screens. Check looping, crop, opacity and playback after switching display modes.
+- Play a 1920 × 1080 H.264 clip with a padded coded height. Check the bottom edge in windowed and fullscreen modes.
 - Check that Exit has its frame and stays clickable. Open Options, Skirmish and Network, then return to the main menu. Watch for flashes of the old backdrop during transitions.
 - Repeat with a one-frame GIF, a missing file and an unreadable media file. Check the original backdrop fallback and review `menu-video.log` beside the executable or in `%TEMP%`. Entries identify the screen as `main-menu` or `loading-screen`.

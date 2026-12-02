@@ -1,6 +1,6 @@
 # Add an Interface color picker
 
-The Interface page sits between Other and Help. It previews a preset as soon as the player selects it. Apply saves it, Cancel restores the saved selection, and Defaults selects Original. Themes tint buttons, frames, tabs and controls. Menu text retains its original colors, including white labels and the colors used for disabled or selected items.
+The Interface page sits immediately above Other in Options. It previews a preset as soon as the player selects it. Apply saves it, Cancel restores the saved selection, and Defaults selects Original. Themes tint buttons, frames, tabs and controls. Menu text retains its original colors, including white labels and the colors used for disabled or selected items.
 
 ## Build and install
 
@@ -9,12 +9,20 @@ Use the [reference inputs and build commands](interface-colors-and-animation.md#
 ## Add the Options page in APT
 
 1. Extract `Options.apt` and `Options.const` from `apt/options.big`. Decode them as a pair.
-2. In frame 0 of Navigation sprite `347`, move the Help button, highlight and caption at depths `20–22` down by 60 APT units. Add Interface at depths `23–25` with `Tab7`, `Selected7` and the `$ETInterface` caption. Other remains at page ID `5` and Help at page ID `6`.
+2. In frame 0 of Navigation sprite `347`, move the Other button, highlight and caption at depths `17–19` down by 60 APT units. Move the Help group at depths `20–22` down by the same amount. Add Interface at depths `23–25` with `Tab7`, `Selected7` and the `$ETInterface` caption. Set their Y positions to `332 / 332 / 344`.
 3. Place `InterfacePage` as a child of the main Options timeline. Give it a heading, the `$ETMenuThemeColor` caption, and a copy of the resolution combo border. Remove it in the frame that opens Advanced Graphics.
 4. Clone `Options::Resolution` in native gadget sprite `353`. Use the name `Options::MenuThemeColor` and depth `36` for the clone. The existing combo-box type supplies open, scroll, select and close behavior.
 5. Set the visibility of the new panel and marker in `ETSelectPage` using `page == 7`. Call `GameCode("ETPage7")` when this page is selected.
 
 Options and APT builder (`source/patches/interface/build.py`)
+
+To update an Options movie that already has Interface between Other and Help, swap the Y positions of the existing Other and Interface groups. Each group contains the clickable button, selected highlight and caption. Use the final coordinates below and keep each group's page ID and instance names.
+
+| Tab | APT depths | Page ID | Y for button / highlight / caption |
+| --- | --- | ---: | --- |
+| Interface | `23–25` | 7 | `332 / 332 / 344` |
+| Other | `17–19` | 5 | `392 / 392 / 404` |
+| Help | `20–22` | 6 | `452 / 452 / 464` |
 
 ## Populate and persist the native dropdown
 
@@ -117,5 +125,6 @@ Place the resulting `InterfaceColors.big` beside the executable and restart the 
 ## Verify on Windows
 
 - Preview several colors and check Apply, Cancel, Defaults and persistence after restarting.
+- Open Interface, Other and Help in order and check that each selected highlight follows its caption.
 - Compare buttons, tabs, checkboxes and scrollbars in Skirmish, LAN, Save/Load, Pause, Timeline and Players. Check that the selected theme tints the artwork and that labels, names and chat retain their original colors.
 - Remove one label from both language sources in a test installation. Confirm that its row shows the missing key and still selects the correct preset.
