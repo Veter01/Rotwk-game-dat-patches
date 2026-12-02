@@ -1,35 +1,34 @@
-# Add an in-game interface color dropdown
+# Add an Interface color picker
 
-For the input archives and build commands, see the [build guide](interface-colors-and-animation.md#reproduce-the-reference-build).
+The Interface page sits between Other and Help. It previews a preset as soon as the player selects it. Apply saves it, Cancel restores the saved selection, and Defaults selects Original. Themes tint buttons, frames, tabs and controls. Menu text retains its original colors, including white labels and the colors used for disabled or selected items.
 
-The Interface page sits between Other and Help. It uses the same native combo-box gadget as the screen resolution setting. Selecting a row previews the color immediately. The palette applies to selected menu and lobby controls, including list and tab chrome.
+## Build and install
+
+Use the [reference inputs and build commands](interface-colors-and-animation.md#reproduce-the-reference-build). The Interface build produces `build/themed.zip`. Install its `game.dat` and `apt/` together, or use the later combined engine and the same APT assets. If your launcher starts `game.exe`, deploy the corresponding byte-for-byte copy. Copy one language BIG beside the executable or merge the palette records into the active `lotr.str`.
 
 ## Add the Options page in APT
 
-1. Extract `Options.apt` and `Options.const` from `apt/options.big` and decode the two members with pySAGE's `apt_bytes_to_xml`.
-2. In frame 0 of the `Navigation` sprite (347), move the Help hit area, selected state, and caption down by 60 APT units. Their depths are 20, 21, and 22 in the reference movie. Clone the existing button and caption templates for page 7. Place `Tab7`, `Selected7`, and the `$ETInterface` caption at depths 23–25 in the vacant row.
-3. Add a new `InterfacePage` sprite with the page title, `$ETMenuThemeColor` label, and a copy of the resolution combo border. Keep that panel in the `Main` timeline and remove it from the timeline's exit frame.
-4. Clone `Options::Resolution` in the native gadget sprite (353). Give the new placement the name `Options::MenuThemeColor` and depth 36. Cloning the in-game gadget preserves list scrolling, focus, and the existing arrow art.
-5. In `ETSelectPage`, make `InterfacePage` and `Selected7` visible only for page 7. Dispatch `AptOptions::ETPage7` through the root `GameCode` callback when that page is selected.
+1. Extract `Options.apt` and `Options.const` from `apt/options.big`. Decode them as a pair.
+2. In frame 0 of Navigation sprite `347`, move the Help button, highlight and caption at depths `20–22` down by 60 APT units. Add Interface at depths `23–25` with `Tab7`, `Selected7` and the `$ETInterface` caption. Other remains at page ID `5` and Help at page ID `6`.
+3. Place `InterfacePage` as a child of the main Options timeline. Give it a heading, the `$ETMenuThemeColor` caption, and a copy of the resolution combo border. Remove it in the frame that opens Advanced Graphics.
+4. Clone `Options::Resolution` in native gadget sprite `353`. Use the name `Options::MenuThemeColor` and depth `36` for the clone. The existing combo-box type supplies open, scroll, select and close behavior.
+5. Set the visibility of the new panel and marker in `ETSelectPage` using `page == 7`. Call `GameCode("ETPage7")` when this page is selected.
 
-[patch_options](patches/interface/build.py) implements the layout, bytecode, and BIG repacking. It encodes the two APT members again, reloads the movie to check the round trip, and keeps the original geometry members and character references.
+Options and APT builder (`source/patches/interface/build.py`)
 
-## Wire up the native dropdown
+## Populate and persist the native dropdown
 
-The executable patch puts the C and assembly payload into `.iface`. It copies the 12 existing entries of the Options command table at `0xF52264`, appends `AptOptions::ETPage7`, and updates the table references at `0xF237D8` and `0xF237F2` and the count at `0xF23823`.
+The builder links the C and assembly into the PE section `.iface`. Copy the existing 12 Options commands from `0xF52264`, append `AptOptions::ETPage7`, and update the table references at `0xF237D8` and `0xF237F2` and the count at `0xF23823`.
 
-| Event | Reference `game.dat` hook | Action |
+| Event | Reference virtual addresses | Behavior |
 | --- | --- | --- |
-| Load preferences | `0xF4C73A` | Parse `LobbyButtonColor` as `#RRGGBB` or use the original palette. |
-| Register gadget | `0xF23007` | Let the existing handler run, then register and populate `Options::MenuThemeColor`. |
-| Sync or clear gadgets | `0xF350C6`, `0xF3D002` | Hide and close the list outside page 7. Clear the saved gadget pointer on teardown. |
-| Select a row | `0xF4CF9E` | Verify the page, owner, and gadget before changing the live color. |
-| Apply, Cancel, Defaults | `0xF2302E`, `0xF4CFB6`, `0xF3D015` | Save the preference, restore the saved theme, or select Original. Call the existing display handlers as well. |
-| Missing localization | `0x6E7AC2` | Supply the English or Russian fallback for the new keys and the Other and Help labels. |
+| Load the choice | `0xF4C73A` | Read `LobbyButtonColor` from the game's preferences map. Accept `#RRGGBB` or use Original. |
+| Register and sync the combo | `0xF23007`, `0xF350C6`, `0xF3D002` | Populate the combo once per Options screen, show it only on page 7 and clear the stored gadget on teardown. |
+| Preview a selection | `0xF4CF9E` | Validate the page, owner and gadget, then apply the selected palette. |
+| Apply, Cancel and Defaults | `0xF2302E`, `0xF4CFB6`, `0xF3D015` | Save, restore or reset the color and forward to the existing Options handlers. |
+| Resolve missing translations | `0x6E7AC2` | On a normal GameText miss, look for the specific palette string in the optional language BIG and use the native missing string if absent. |
 
-Set the preset names in the language pack using the `APT:ETTheme*` keys listed in [interface.c](patches/interface/interface.c). The build uses installed translations when available. `APT:ETInterface` and `APT:ETMenuThemeColor` label the page and setting. If a new key is missing, the hook chooses Russian when the existing graphics label contains Cyrillic and English in the other cases.
-
-| Dropdown order | Entry | RGB |
+| Order | Preset | RGB |
 | ---: | --- | --- |
 | 0 | Original | Native colors |
 | 1 | Green | `#8EBC54` |
@@ -41,20 +40,82 @@ Set the preset names in the language pack using the `APT:ETTheme*` keys listed i
 | 7 | Pink | `#E18BC4` |
 | 8 | Silver | `#C1CBD7` |
 
-An existing valid custom RGB value appears as an extra Previously saved color row. To add or reorder presets, edit `PRESETS` in the builder and keep `row_keys` and the translations in the same order. Apply writes `Default` or the selected `#RRGGBB` to the game's preferences map.
+An existing saved custom RGB value appears as an extra Previously saved color row. If you add presets, keep the builder's `PRESETS`, the native list order, and the translation keys in sync. Native implementation (`source/patches/interface/interface.c`)
 
-## Limit tinting to interface art
+## Tint artwork while keeping text colors
 
-The shape, text, and native gadget hooks at `0xAF5EB8`, `0xAF5BA0`, and `0xAF5AB5` derive a temporary tint scope from the clip name and its ancestors. The custom-control path captures the active clip at `0xAF5A79`. Tag unnamed chrome placements with `ThemeChrome…` and scope the two rules panels with `LobbyTintRulesLegacy` and `LobbyTintRulesStrategic`. The placement tags travel with each instance, so reused art can still serve another role elsewhere.
+The shape and native gadget hooks at `0xAF5EB8` and `0xAF5AB5` select which draws get tinted. The custom gadget path captures the active APT instance at `0xAF5A79`. Identify a draw by its placement name and ancestors. The APT builder adds `ThemeChrome…` instance names to unnamed artwork in match setup, LAN and online lobbies, shared menu art, Save/Load, Pause, Timeline, and Players/Transfer. This lets a shared symbol keep different behavior at different placements.
 
-The builder tags match setup, LAN and online lobbies, shared menu art, Save/Load, Pause, Timeline, and Players/Transfer. It also recognizes existing named controls such as the main-menu buttons. Consult `mark_chrome` and the per-movie functions for the exact placements.
+At `0x4A8AD5`, start with the game's own converted color. Preserve alpha and near-black RGB values where all three channels are at most 16. For tinted artwork, compute intensity from the original RGB using weights `54 / 183 / 19` over 256 and scale it by the preset RGB normalized to its brightest channel. Keep map previews, team swatches and graphs outside the tint scope.
 
-The color conversion hook at `0x4A8AD5` starts with the native output color. It keeps the original alpha and any color whose three RGB channels are all at most 16. For other colors it computes an intensity using the original RGB, then scales that intensity by the normalized preset channels. Caption tints blend toward the brightest preset channel for legibility. The code restores the previous tint scope after drawing. Combo-box and list value images and gadget text are excluded through their own draw hooks, so map previews, player colors, player names, and chat data keep their native colors.
+At the APT text call `0xAF5BA0`, save the current tint scope, suspend it for the original draw call, then restore it. Use the same approach on native gadget text at `0x505D9E`, `0x505DE2` and `0x505E3D`. The conversion at the native display-string path returning to `0x505CD6` also uses the original color. This lets both white text and existing per-player text colors survive a theme change. C draw handlers (`source/patches/interface/interface.c`) · Assembly wrappers (`source/patches/interface/interface.s`)
 
-The [C implementation](patches/interface/interface.c), [assembly wrappers](patches/interface/interface.s), and [builder](patches/interface/build.py) contain the classifier, register and stack handling, and original-byte signatures.
+## Translate the Interface and palette
 
-## Windows checks
+Merge the following English records into the active `lotr.str` or copy them from the English or Russian `lotr.str.fragment.txt` in the companion archive. Change the quoted values for your language and preserve the original file encoding.
 
-- Open Options → Interface. Verify the list opens and scrolls the same way as the resolution list. Change the theme, cancel, then apply another color and restart to check persistence.
-- Test Original and Defaults. Compare button, tab, checkbox, and scrollbar colors in Skirmish, LAN, Save/Load, Pause, Timeline, and Players/Transfer.
-- Check dark panel backgrounds, map previews, player-color swatches, and chat text while a preset is active. Test labels with the target language pack.
+```text
+APT:ETInterface
+"Interface"
+END
+
+APT:ETMenuThemeColor
+"Interface color"
+END
+
+APT:ETThemeOriginal
+"Original"
+END
+
+APT:ETThemeGreen
+"Green"
+END
+
+APT:ETThemeBlue
+"Blue"
+END
+
+APT:ETThemeRed
+"Red"
+END
+
+APT:ETThemeGold
+"Gold"
+END
+
+APT:ETThemeViolet
+"Violet"
+END
+
+APT:ETThemeTeal
+"Teal"
+END
+
+APT:ETThemePink
+"Pink"
+END
+
+APT:ETThemeSilver
+"Silver"
+END
+
+APT:ETThemeLegacy
+"Previously saved color"
+END
+```
+
+You can also distribute the labels in an `InterfaceColors.big`. The main language table has priority. The engine reads the optional BIG through its normal filesystem when a palette key or `APT:ETHelp` is missing. The BIG has one member, `data\interfacecolors\strings.txt`, with UTF-8 `key=value` lines. Each dropdown option gets its text from GameText. A key absent from both sources yields the native `MISSING: 'APT:…'` text.
+
+To create a separate palette pack, copy one of the per-language folders in the companion archive. Edit only the values in `strings.txt` and run the included packer from the companion archive's root.
+
+```sh
+python pack_interface_colors.py languages/YourLanguage/strings.txt
+```
+
+Place the resulting `InterfaceColors.big` beside the executable and restart the game. Install one palette BIG at a time. The `lotr.str` example and the packer's `key=value` template are the two supported authoring formats for this release. For the Help description, Discord label and link address, see the [Help records](options-help.md#translate-help-and-set-the-link).
+
+## Verify on Windows
+
+- Preview several colors and check Apply, Cancel, Defaults and persistence after restarting.
+- Compare buttons, tabs, checkboxes and scrollbars in Skirmish, LAN, Save/Load, Pause, Timeline and Players. Check that the selected theme tints the artwork and that labels, names and chat retain their original colors.
+- Remove one label from both language sources in a test installation. Confirm that its row shows the missing key and still selects the correct preset.

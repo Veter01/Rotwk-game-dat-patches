@@ -1,92 +1,88 @@
-# Help in Options
+# Add a Help tab with a clickable link
 
-Options Help v3 adds a **Help** page with localized, wrapped text and a Discord button. The button passes the URL from the active language pack to Windows. The initial build placed Help above Other. The later [display and command bar update](display-and-command-bar.md) puts **Other** above **Help**.
+The Help tab appears in Options. Its title and explanatory text are localized, and its Discord button opens a configurable address. The combined layout is **Other → Interface → Help**. The standalone Help layout groups **Other → Help**.
 
-## Build and install
+## Build Help on the earlier reference inputs
 
-Run the [repository builder](../modding/ennorath-build-guide.md#rebuild-the-patches) and take `options.big`, `game.dat`, and `game.exe` from `build/help/`. If your mod ships a parent archive with nested APT files, replace `apt/options.big` inside it. The updated executable includes the earlier Arnor, shared control, and weather changes. To install the final tab order, use the files from the [display and command bar build](display-and-command-bar.md#build-from-the-repository-outputs).
+Set up the [build tools](interface-colors-and-animation.md#build-tools) first. Use the companion archive's `source/` directory for these steps. The [earlier Help workflow](https://github.com/Veter01/Rotwk-game-dat-patches/blob/4049981e1803cf8867a7ae16e9d8bdee76f4e504/interface/options-help.md#build-and-install) uses the builders under `modding/src/help/`. Use the engine from the earlier Shared Army Control build and Options from before Help was added. Place them under `source/` as shown.
 
-## Edit the text and the link
+| Path under `source/` | SHA-256 |
+| --- | --- |
+| `build/shared-army/game.dat` | `600afcae2ff784d09d758e05f5db65d89620b1bf05b8d9d1d5535b919ec7e19f` |
+| `inputs/options.big` | `a099295aef0ae307b29f4356900456535a3d44c63dbd5c716ac531e9e58f8acc` |
 
-Merge these four records into the appropriate `lotr.str`, preserving its existing encoding. Replace the example URL with your server invite or another URL.
+From `source/`, run the page, icon and executable builders, then move Other above Help.
+
+```sh
+mkdir -p build/help
+python patches/help/build_game.py
+python patches/help/build_page.py
+python patches/help/build_atlas.py
+python patches/help/verify.py
+python patches/help/swap_tabs.py build/help/options.big build/help/options-other-before-help.big
+cp build/help/game.dat build/help/game.exe
+```
+
+Install `options-other-before-help.big` as `apt/options.big` with the engine from `build/help/`. If your mod stores the Options BIG inside a parent archive, replace the nested member at the path the mod loads. The [Interface builder](interface-colors.md#build-and-install) uses the later display baseline to add Interface between Other and Help.
+
+## Translate Help and set the link
+
+Merge the records below into the active language's `lotr.str`. The companion archive has both English and Russian fragments. Edit the values and preserve the original language file's encoding. Use one entry per key.
 
 ```text
 APT:ETHelp
-  "Help"
+"Help"
 END
 
 APT:ETHelpText
-  "Find the mod's documentation and community below."
+"Find the mod documentation and community below."
 END
 
 APT:ETHelpLink
-  "Discord"
+"Discord"
 END
 
 APT:ETHelpURL
-  "https://discord.com/"
+"https://discord.com/"
 END
 ```
 
-| Key | Role |
+| Key | Purpose |
 | --- | --- |
-| `APT:ETHelp` | Tab name and page heading |
-| `APT:ETHelpText` | Wrapped page text |
-| `APT:ETHelpLink` | Button caption |
-| `APT:ETHelpURL` | URL read when the player clicks the button |
+| `APT:ETHelp` | Caption in the sidebar and heading on the page |
+| `APT:ETHelpText` | Wrapped text on the page |
+| `APT:ETHelpLink` | Text printed on the link button |
+| `APT:ETHelpURL` | Destination loaded when the button is clicked |
 
-Web URLs use the default browser. Application URLs, such as a supported `discord://` link, use the protocol handler registered in Windows. A missing or invalid URL produces no launch. Missing visible labels use the game's normal `MISSING:` display.
+Replace the sample URL with your invite or web link. An HTTPS address opens in the default browser. A supported application URI needs a registered Windows protocol handler. A missing or invalid URL leaves the button without a destination. Visible labels with missing translations display the game's `MISSING: 'APT:…'` text.
 
-## APT and executable wiring
+In the combined build, `InterfaceColors.big` can supply `APT:ETHelp` when the main language file lacks it. Put `APT:ETHelpText`, `APT:ETHelpLink` and `APT:ETHelpURL` in the active `lotr.str`. When neither source defines `APT:ETHelp`, both the sidebar and heading display `MISSING: 'APT:ETHelp'`.
 
-The [page builder](../modding/src/help/build_page.py) edits `Options.apt` and its constant pool. It gives Help page ID `6`, moves the existing Other tab down, and preserves the other page IDs. `ETSelectPage` switches the Help panel and selected-tab marker. The new panel hides when initialized and is removed along with the other basic pages when the Advanced Graphics view opens.
+## Wire the APT movie and native commands
 
-The link button calls `GameCode("ETOpenHelp", "1")`. The fixed token belongs to the UI command. Inside `game.dat`, the extended Options command table registers `AptOptions::ETPage6` and `AptOptions::ETOpenHelp`. The first uses the normal page switch to hide native controls from other pages. The second verifies that this Options screen and Help page are active, retrieves `APT:ETHelpURL` from GameText, and passes the validated UTF-16 URL to `ShellExecuteW` with the `open` verb. [Executable builder](../modding/src/help/build_game.py) · [x86 implementation](../modding/src/help/help.s)
+1. Extract `Options.apt` and `Options.const` from `apt/options.big` and decode them together. Clone the existing tab button and caption. Use page ID `6` for Help and keep Other at page ID `5`.
+2. Add sprite `376` as `HelpPage` at depth `1700` in frame 0 of sprite `175`. Use `$ETHelp` for the heading, `$ETHelpText` for the wrapped text, and `$ETHelpLink` for the button caption. Remove the panel in frame 19 when Advanced Graphics takes over.
+3. In `ETSelectPage`, set the visibility of `HelpPage` and `Navigation.Selected6` from `page == 6`. Call `GameCode("ETPage6")` for that page so the native Options handler hides the gadgets from the other panels.
+4. Bind the link button, character `375`, to `GameCode("ETOpenHelp", "1")`. The fixed argument belongs to the callback. The handler gets the destination from GameText.
+5. Link `help.s` into `.opthelp`. Copy the existing 10 Options entries from `0xF3D3A8` and append `AptOptions::ETPage6` and `AptOptions::ETOpenHelp`. Update the two references at `0xF237D8` and `0xF237F2` and the count at `0xF23823`.
+6. Have the click handler check the active Options screen and page ID, fetch `APT:ETHelpURL` with GameText, and validate the UTF-16 URI. Pass it to `ShellExecuteW` with the `open` verb, then release the strings.
 
-## Put Other above Help
+[Earlier aPT builder](../modding/src/help/build_page.py) · [Earlier native builder](../modding/src/help/build_game.py) · [Earlier link handler](../modding/src/help/help.s)
 
-The follow-up moves each tab's hit area, selected background, and caption together. Open `Options.apt` with its `Options.const` pool, find the `Navigation` placement, and follow its character to sprite `347`, frame `0`. Apply these vertical translations in APT units.
+### Put Other above Help
 
-| Depth | Character | Placement | Help v3 Y | Final Y |
-| --- | --- | --- | ---: | ---: |
-| 17 | 363 | Other button (`Tab5`) | 392 | 332 |
-| 18 | 335 | Other selection highlight (`Selected5`) | 392 | 332 |
-| 19 | 364 | Other caption (`$ETOther`) | 404 | 344 |
-| 20 | 370 | Help button (`Tab6`) | 332 | 392 |
-| 21 | 335 | Help selection highlight (`Selected6`) | 332 | 392 |
-| 22 | 371 | Help caption (`$ETHelp`) | 344 | 404 |
+The layout-only script edits the vertical translation for the button, highlight and caption as a group. The reference placements are in sprite `347`, frame `0`.
 
-The [layout patch](../modding/src/display_and_commands/patches/navigation_camera/build.py) verifies the six input placements and writes only their little-endian Float32 Y translations at `PlaceObject + 36`. It decodes the patched movie to check the result before replacing the same-length APT member. This retains page IDs `5` and `6`, clip names, translation keys, and actions. The Help link still invokes the original localized URL callback.
+| Placement | Depths | Other above Help | With Interface added |
+| --- | --- | --- | --- |
+| Other | `17–19` | `332 / 332 / 344` | `332 / 332 / 344` |
+| Interface | `23–25` | — | `392 / 392 / 404` |
+| Help | `20–22` | `392 / 392 / 404` | `452 / 452 / 464` |
 
-In the final build, click both tabs and check that the upper row opens Other and the lower row opens Help. Compare the selected highlight and the caption with the clickable area. Repeat in each installed language.
+The atlas builder renders a 64 × 64 Discord icon into `art/Textures/apt_Options_1.tga` at `X=952`, `Y=64`. It verifies that existing shapes leave the rectangle and its padding free. It maps APT image `377` to atlas `1` in `Options.dat` and adds `Options_geometry/378.ru` for the 26 × 32 menu shape. Keep `Options.apt`, `Options.const`, the geometry, the image map and the atlas in the same Options BIG. Tab placement script (`source/patches/help/swap_tabs.py`) · [Earlier atlas builder](../modding/src/help/build_atlas.py) · [Discord symbol source](https://simpleicons.org/)
 
-## Discord texture in the shared atlas
+## Verify on Windows
 
-The [atlas builder](../modding/src/help/build_atlas.py) takes the Discord icon from the [included vector source](../modding/src/help/discord.svg), renders it at high resolution, resamples it to 64 × 64, and writes it into the existing 32-bit TGA. The symbol outline comes from [Simple Icons](https://simpleicons.org/).
-
-| Item | Value |
-| --- | --- |
-| Texture member | `art/Textures/apt_Options_1.tga` |
-| Icon rectangle | `X=952, Y=64` from the top-left corner, 64 × 64 pixels |
-| Image map entry in `Options.dat` | `377->1` |
-| Shape geometry member | `Options_geometry/378.ru` |
-| Shape size in the movie | 26 × 32 menu units |
-
-The geometry samples image character 377 from atlas 1 using the matrix below. The translation selects the icon's rectangle in the atlas.
-
-```text
-c
-s tc:255:255:255:255:377:2.46153846:0:0:2:952:64
-t 0:32:0:0:26:0
-t 26:0:26:32:0:32
-```
-
-Before writing, the builder checks the source atlas for transparency and verifies that the sampled areas of the existing geometries leave the icon rectangle and its padding unused. It then verifies that pixels outside the rectangle match the input.
-
-## Earlier test version
-
-Help v1 introduced the localized tab and a single generic link. Help v2 used two separate button commands and TGA textures for Discord and YouTube. The second action used `ETOpenHelp2` and the keys `APT:ETHelpLink2` and `APT:ETHelpURL2`. In v3, one Discord button uses the original keys and the shared texture. You can remove the second pair of keys from a language pack carried over from v2.
-
-## Verify the behavior
-
-The [verification script](../modding/src/help/verify.py) exercises the APT navigation states, callback registration, native localization lookup, and the Windows API arguments with a stubbed call. The atlas builder verifies the packaged image region and preserves the original pixels outside it. In a live Windows test, open Help and check the icon, then try a web URL and, if registered, an application link.
+- Open Other, Interface and Help. Check that the caption, highlight and clickable area line up, and that Help hides the controls from other pages.
+- Click the Discord button with a known HTTPS destination. Check the URL with at least two active languages.
+- Remove the Help title from both translation sources in a test install and restart. Confirm the full missing-key text on the tab and page heading. Remove the URL separately and check that clicking produces no launch.
