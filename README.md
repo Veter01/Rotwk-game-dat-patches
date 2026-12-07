@@ -71,6 +71,7 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Switch display modes live and toggle cursor clipping](interface/display-mode-and-cursor-clipping.md)
 - [Skip unfinished buildings when selecting matching buildings](interface/finished-building-selection.md)
 - [Add a Help tab with a clickable link](interface/options-help.md)
+- [Build the in-game Wikipedia and hotkey editor](interface/in-game-wikipedia.md)
 - [Display and command bar updates](interface/display-and-command-bar.md)
 - [Restore mouse-edge scrolling in windowed mode](interface/windowed-camera-and-cursor-clipping.md)
 - [Fit the window and keep display controls valid](interface/window-fit-and-display-crash.md)
