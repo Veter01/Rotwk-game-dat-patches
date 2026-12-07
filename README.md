@@ -79,12 +79,14 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Build the Help, interface color, and animated backdrop patches](interface/interface-colors-and-animation.md)
 - [Add an Interface color picker](interface/interface-colors.md)
 - [Add GIF and MP4 menu backdrops](interface/animated-backdrops.md)
+- [Group units on the hero bar](interface/hero-bar-unit-groups.md)
 
 ### Editable APT menus
 
 - [Edit and rebuild the lobby, options, and player-list movies](apt/README.md)
 - [Add and localize the Block column in the player list](apt/player-tribute-block-column.md)
 - [Match player-list and rule label sizes](apt/player-list-and-rule-labels.md)
+- [ROTWK Ennorath Resource Distribution](apt/resource-distribution.md)
 
 ### Mod development
 
@@ -112,6 +114,13 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Weather effect colors](modding/weather-effect-colors.md)
 - [Apply discounts and display mixed upgrade prices](modding/commandbutton-discounts-and-upgrade-prices.md)
 - [Package game.dat and game.exe](modding/package-game-dat-and-exe.md)
+- [Apply the general damage multiplier to magic](modding/magic-damage-multiplier.md)
+- [Set a separate fortress decommission value](modding/fortress-decommission-value.md)
+- [Filter damage multipliers by damage type](modding/damage-type-filters.md)
+- [Configure fractional XP, Palantir rewards, and kill bounty](modding/fractional-xp-palantir-and-bounty.md)
+- [Apply a modifier when a weapon toggle activates](modding/weapon-toggle-modifiers.md)
+- [Allow multiple instances of the same modifier](modding/stackable-modifier-lists.md)
+- [ROTWK Ennorath Engine Upgrade Two](modding/ennorath-engine-upgrade-two.md)
 
 ### WorldBuilder
 
