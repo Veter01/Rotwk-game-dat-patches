@@ -80,6 +80,7 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Add an Interface color picker](interface/interface-colors.md)
 - [Add GIF and MP4 menu backdrops](interface/animated-backdrops.md)
 - [Group units on the hero bar](interface/hero-bar-unit-groups.md)
+- [Ennorath interface and Wikipedia guides](modding/ennorath-feature-index.md#interface-and-wikipedia)
 
 ### Editable APT menus
 
@@ -121,6 +122,7 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Apply a modifier when a weapon toggle activates](modding/weapon-toggle-modifiers.md)
 - [Allow multiple instances of the same modifier](modding/stackable-modifier-lists.md)
 - [ROTWK Ennorath Engine Upgrade Two](modding/ennorath-engine-upgrade-two.md)
+- [Ennorath feature documentation and Engine Upgrade Three](modding/ennorath-feature-index.md)
 
 ### WorldBuilder
 
@@ -138,6 +140,7 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Mute a player's messages from the multiplayer player list](multiplayer/mute-player-messages.md)
 - [Randomize teams in Skirmish and LAN](multiplayer/random-teams.md)
 - [Shared Army Control](multiplayer/shared-army-control.md)
+- [Ennorath multiplayer and lobby rule guides](modding/ennorath-feature-index.md#multiplayer-and-lobby-rules)
 
 ### Gameplay
 
@@ -147,6 +150,11 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Restore pikeman retaliation when cavalry tramples them](gameplay/pike-trample-retaliation.md)
 - [Toggle autocast for matching selected units](gameplay/group-autocast.md)
 - [Fix the tooltip crash seen while training troops](gameplay/training-crash-tooltip-pointer.md)
+- [Ennorath gameplay data fixes](modding/ennorath-feature-index.md#gameplay-data-fixes-and-experimental-configurations)
+
+### Diagnostics
+
+- [Ennorath crash fixes and diagnostics](modding/ennorath-feature-index.md#crash-fixes-and-diagnostics)
 
 ## Patch builder
 
