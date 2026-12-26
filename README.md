@@ -123,6 +123,7 @@ For guides with their own build commands, use the input files and SHA-256 checks
 - [Allow multiple instances of the same modifier](modding/stackable-modifier-lists.md)
 - [ROTWK Ennorath Engine Upgrade Two](modding/ennorath-engine-upgrade-two.md)
 - [Ennorath feature documentation and Engine Upgrade Three](modding/ennorath-feature-index.md)
+- [Ennorath engine upgrades and INI examples](modding/engine-upgrades/README.md)
 
 ### WorldBuilder
 
