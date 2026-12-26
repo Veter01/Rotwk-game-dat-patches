@@ -1,0 +1,9 @@
+/local/
+/out/
+/demo
+/demo.exe
+*.obj
+*.big
+*.dat
+*.zip
+__pycache__/

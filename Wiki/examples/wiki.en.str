@@ -1,0 +1,83 @@
+APT:ETWikipedia
+"Encyclopedia"
+END
+
+WIKI:Title
+"Encyclopedia of Ennorath"
+END
+
+WIKI:Back
+"Back"
+END
+
+WIKI:Spellbook
+"Spellbook"
+END
+
+WIKI:Heroes
+"Heroes"
+END
+
+WIKI:Units
+"Units"
+END
+
+WIKI:Buildings
+"Buildings"
+END
+
+WIKI:Info
+"Information"
+END
+
+WIKI:Ennorath.Control.Name
+"Controls"
+END
+
+WIKI:Ennorath.Neutrals.Name
+"Neutral forces"
+END
+
+WIKI:Ennorath.Men.Name
+"Gondor"
+END
+
+WIKI:Ennorath.Men.InfoTitle
+"The realm of Gondor"
+END
+
+WIKI:Ennorath.Men.InfoDescription
+"Browse Gondor's heroes, units, buildings and powers."
+END
+
+WIKI:Ennorath.Men.1.1.Name
+"Gandalf the Grey"
+END
+
+WIKI:Ennorath.Men.1.1.Description
+"Select a power to read how Gandalf can support your army."
+END
+
+WIKI:Ennorath.Action.0.Name
+"Wizard Blast"
+END
+
+WIKI:Ennorath.Action.0.Description
+"Gandalf unleashes a wave of force in front of him."
+END
+
+ENUI:Wiki
+"Encyclopedia"
+END
+
+WIKI:Ennorath.Control.Card
+"Key Bindings"
+END
+
+WIKI:CaptureKey
+"Press Esc to cancel this example."
+END
+
+DEMO:WizardKey
+"W"
+END
