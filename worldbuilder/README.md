@@ -8,8 +8,12 @@ These guides cover the 32-bit WorldBuilder executable for *The Rise of the Witch
 | [Large address space](large-address-space.md) | Enable up to 4 GiB of user-mode virtual address space on 64-bit Windows. |
 | [Large maps](large-maps.md) | Create, resize, and import maps up to 2000 × 2000. |
 | [AI factions in Player List](ai-factions-in-player-list.md) | Expand the editor's record storage for up to 100 AI faction entries within the full roster. |
+| [Extended game.dat compatibility](game-dat-compatibility.md) | Load extended INI definitions, command sets, upgrade IDs and behavior modules. |
+| [Unit search](unit-search.md) | Search placeable objects by name or internal ID from the object panel. |
 
 ## Build the patched editor
+
+The steps below build the address-space, map-size and Player List patches.
 
 Save [patch_worldbuilder.py](patch_worldbuilder.py) and [patch-data.json](patch-data.json) in the same directory. Run the command from that directory with your original executable. Python 3.8 or later is sufficient. On macOS or Linux, use `python3` in place of `py -3`.
 
