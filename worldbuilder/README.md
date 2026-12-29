@@ -10,6 +10,7 @@ These guides cover the 32-bit WorldBuilder executable for *The Rise of the Witch
 | [AI factions in Player List](ai-factions-in-player-list.md) | Expand the editor's record storage for up to 100 AI faction entries within the full roster. |
 | [Extended game.dat compatibility](game-dat-compatibility.md) | Load extended INI definitions, command sets, upgrade IDs and behavior modules. |
 | [Unit search](unit-search.md) | Search placeable objects by name or internal ID from the object panel. |
+| [Engine Upgrade Five](engine-upgrade-five/README.md) | Add INI support for Ability Lock and other Upgrade Five fields, plus model offsets and scaling in the preview. |
 
 ## Build the patched editor
 
